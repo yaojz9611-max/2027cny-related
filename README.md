@@ -21,6 +21,11 @@ python3 -m http.server 8077
 
 - [问小微 B 端配置演示](wenxiaowei-b-demo/index.html)：独立页面。GitHub Pages 路径为 `/wenxiaowei-b-demo/`。
 
+## 问小微配置平台（开发参考）
+
+- [列表页](wenxiaowei-config/list/index.html)
+- [编辑页](wenxiaowei-config/editor/index.html)
+
 ## 目录
 
 ```

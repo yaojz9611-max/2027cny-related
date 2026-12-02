@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>问小微配置平台</title>
+  <style>
+    /* wechat-ads-style tokens：仅使用 --wa-*；无手机 Mockup，不引入 --weui-* */
+    :root {
+      --wa-green: #07C160;
+      --wa-green-hover: #06AD55;
+      --wa-green-active: #05994C;
+      --wa-green-soft: #E7F8EF;
+      --wa-green-wash: #F4FCF7;
+      --wa-orange: #EDA20C;
+      --wa-red: #D9514C;
+      --wa-link: #2B7BD6;
+      --wa-success: #07C160;
+      --wa-warning: #EDA20C;
+      --wa-error: #D9514C;
+      --wa-info: #2B7BD6;
+
+      --wa-gray-0: #FFFFFF;
+      --wa-gray-50: #F7F7F7;
+      --wa-gray-100: #F2F2F2;
+      --wa-gray-200: #EBEBEB;
+      --wa-gray-300: #E6E6E6;
+      --wa-gray-400: #E0E0E0;
+      --wa-gray-500: #D6D6D6;
+      --wa-gray-600: #C7C7C7;
+      --wa-gray-700: #A3A3A3;
+      --wa-gray-800: #6B6B6B;
+      --wa-gray-900: #1F1F1F;
+      --wa-gray-1000: #000000;
+
+      --wa-text-primary: rgba(0, 0, 0, 0.85);
+      --wa-text: #1F1F1F;
+      --wa-text-secondary: #6B6B6B;
+      --wa-text-tertiary: #A3A3A3;
+      --wa-text-muted: #C7C7C7;
+      --wa-text-disabled: rgba(0, 0, 0, 0.25);
+
+      --wa-bg: #FFFFFF;
+      --wa-surface: #F7F7F7;
+      --wa-border: #E6E6E6;
+      --wa-border-strong: #D6D6D6;
+      --wa-divider: #F2F2F2;
+
+      /* 官网 --wxad-family 原样复制；中文回退含 PingFang SC，中文字体不放在栈最前 */
+      --wa-font-sans:
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        Ubuntu,
+        "Helvetica Neue",
+        Helvetica,
+        Arial,
+        "PingFang SC",
+        "Hiragino Sans GB",
+        "Microsoft YaHei UI",
+        "Microsoft YaHei",
+        "Source Han Sans CN",
+        sans-serif;
+
+      --wa-text-mini: 12px;
+      --wa-text-small: 13px;
+      --wa-text-medium: 14px;
+      --wa-text-large: 16px;
+      --wa-text-xl: 18px;
+
+      --wa-font-regular: 400;
+      --wa-font-medium: 500;
+      --wa-font-semibold: 600;
+
+      --wa-leading-snug: 1.3;
+      --wa-leading-normal: 1.5;
+
+      --wa-space-1: 4px;
+      --wa-space-2: 8px;
+      --wa-space-3: 12px;
+      --wa-space-4: 16px;
+      --wa-space-5: 20px;
+      --wa-space-6: 24px;
+      --wa-space-8: 32px;
+
+      /* 按钮/标签 4px，不用官网按钮 6px，也不用 999px pill */
+      --wa-radius-sm: 4px;
+      --wa-radius-tag: 4px;
+      --wa-radius-button: 4px;
+
+      --wa-duration-fast: 150ms;
+      --wa-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+      /* 状态点：全部出自 skill token */
+      --st-draft: var(--wa-gray-700);          /* #A3A3A3 */
+      --st-auditing: var(--wa-info);           /* #2B7BD6 克制蓝 */
+      --st-approved: var(--wa-green-active);   /* #05994C 稳重绿 */
+      --st-rejected: var(--wa-error);          /* #D9514C */
+      --st-live: var(--wa-success);            /* #07C160 微信绿，对齐参考图 B */
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--wa-bg);
+      color: var(--wa-text);
+      font-family: var(--wa-font-sans);
+      font-size: var(--wa-text-medium);
+      font-weight: var(--wa-font-regular);
+      line-height: var(--wa-leading-normal);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      height: 56px;
+      padding: 0 32px;
+      border-bottom: 1px solid var(--wa-border);
+      background: var(--wa-bg);
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: var(--wa-text-xl);
+      font-weight: var(--wa-font-medium);
+      line-height: var(--wa-leading-snug);
+      color: var(--wa-text);
+    }
+
+    .page {
+      padding: 20px 32px 24px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+      min-height: 32px;
+    }
+
+    /* 主按钮：微信绿实心，无额外描边，4px 圆角（降密，非 Pitch 大按钮） */
+    .btn-primary {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      padding: 0 16px;
+      border: none;
+      border-radius: var(--wa-radius-button);
+      background: var(--wa-green);
+      color: #fff;
+      font-family: inherit;
+      font-size: var(--wa-text-medium);
+      font-weight: var(--wa-font-medium);
+      line-height: 1;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--wa-duration-fast) var(--wa-ease-out);
+    }
+    .btn-primary:hover { background: var(--wa-green-hover); }
+    .btn-primary:active { background: var(--wa-green-active); }
+    .btn-primary:focus-visible {
+      outline: none;
+      box-shadow:
+        0 0 0 1px var(--wa-green),
+        0 0 0 4px rgba(255, 255, 255, 0.7),
+        0 0 0 4px var(--wa-green);
+    }
+
+    .table-wrap {
+      width: 100%;
+    }
+
+    table.list {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    table.list thead th {
+      font-size: var(--wa-text-small);
+      font-weight: var(--wa-font-regular);
+      color: var(--wa-text-tertiary);
+      text-align: left;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--wa-border);
+      background: var(--wa-bg);
+      white-space: nowrap;
+    }
+
+    table.list tbody td {
+      font-size: var(--wa-text-medium);
+      color: var(--wa-text);
+      padding: 16px;
+      border-bottom: 1px solid var(--wa-border);
+      vertical-align: middle;
+      height: 52px;
+    }
+
+    table.list tbody tr:hover td {
+      background: var(--wa-gray-50);
+    }
+
+    .col-id { width: 180px; }
+    .col-name { width: auto; }
+    .col-status { width: 160px; }
+    .col-actions { width: 200px; }
+
+    table.list th.col-actions,
+    table.list td.col-actions {
+      text-align: right;
+    }
+
+    .config-id {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+      color: var(--wa-text);
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--wa-text);
+      font-weight: var(--wa-font-regular);
+      line-height: 1;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex: 0 0 6px;
+      background: currentColor;
+    }
+
+    .status.is-draft .status-dot { background: var(--st-draft); }
+    .status.is-auditing .status-dot { background: var(--st-auditing); }
+    .status.is-approved .status-dot { background: var(--st-approved); }
+    .status.is-rejected .status-dot { background: var(--st-rejected); }
+    .status.is-live .status-dot { background: var(--st-live); }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 16px;
+      min-height: 20px;
+    }
+
+    .action {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+      font-family: inherit;
+      font-size: var(--wa-text-medium);
+      font-weight: var(--wa-font-regular);
+      color: var(--wa-link);
+      cursor: pointer;
+      line-height: 1.4;
+    }
+    .action:hover {
+      text-decoration: underline;
+    }
+    .action:focus-visible {
+      outline: none;
+      border-radius: 2px;
+      box-shadow:
+        0 0 0 1px var(--wa-green),
+        0 0 0 4px rgba(255, 255, 255, 0.7),
+        0 0 0 4px var(--wa-green);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>问小微配置平台</h1>
+  </header>
+
+  <main class="page">
+    <div class="toolbar">
+      <button type="button" class="btn-primary" id="btnCreate">新增</button>
+    </div>
+
+    <div class="table-wrap">
+      <table class="list">
+        <thead>
+          <tr>
+            <th class="col-id" scope="col">配置id</th>
+            <th class="col-name" scope="col">配置名称</th>
+            <th class="col-status" scope="col">状态</th>
+            <th class="col-actions" scope="col">操作</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'aiqi_xiaowei_list_20261202_v2';
+      var UNFINISHED = { '草稿': 1, '审核中': 1, '审核未通过': 1 };
+      var STATUS_CLASS = {
+        '草稿': 'is-draft',
+        '审核中': 'is-auditing',
+        '审核已通过': 'is-approved',
+        '审核未通过': 'is-rejected',
+        '生效中': 'is-live'
+      };
+
+      var uidSeq = 1;
+
+      function nextUid() {
+        return 'r' + (uidSeq++);
+      }
+
+      function seed() {
+        uidSeq = 1;
+        return [
+          { uid: nextUid(), configId: '1001', name: '拜年穿搭推荐', status: '生效中' },
+          { uid: nextUid(), configId: '1001', name: '拜年穿搭推荐', status: '草稿' },
+          { uid: nextUid(), configId: '1002', name: '新品问答', status: '审核已通过' },
+          { uid: nextUid(), configId: '1003', name: '门店导购', status: '审核中' },
+          { uid: nextUid(), configId: '1004', name: '会员权益咨询', status: '审核未通过' }
+        ];
+      }
+
+      function sortRows(rows) {
+        return rows.slice().sort(function (a, b) {
+          if (a.configId !== b.configId) {
+            var na = parseInt(a.configId, 10);
+            var nb = parseInt(b.configId, 10);
+            if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+            return a.configId < b.configId ? -1 : 1;
+          }
+          var da = UNFINISHED[a.status] ? 1 : 0;
+          var db = UNFINISHED[b.status] ? 1 : 0;
+          if (da !== db) return da - db;
+          return a.uid < b.uid ? -1 : 1;
+        });
+      }
+
+      function load() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return seed();
+          var parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed) || !parsed.length) return seed();
+          var maxUid = 0;
+          parsed.forEach(function (row) {
+            var n = parseInt(String(row.uid || '').replace(/^r/, ''), 10);
+            if (n > maxUid) maxUid = n;
+          });
+          uidSeq = maxUid + 1;
+          return parsed;
+        } catch (e) {
+          return seed();
+        }
+      }
+
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+        } catch (e) { /* ignore quota / private mode */ }
+      }
+
+      var rows = load();
+      var tbody = document.getElementById('tbody');
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function actionsFor(status) {
+        if (status === '草稿' || status === '审核未通过') {
+          return [
+            { act: 'edit-placeholder', label: '编辑' },
+            { act: 'submit', label: '提交审核' }
+          ];
+        }
+        if (status === '审核中') return [];
+        if (status === '审核已通过') {
+          return [
+            { act: 'online', label: '上线' },
+            { act: 'edit-version', label: '编辑' }
+          ];
+        }
+        if (status === '生效中') {
+          return [
+            { act: 'offline', label: '下线' },
+            { act: 'edit-version', label: '编辑' }
+          ];
+        }
+        return [];
+      }
+
+      function render() {
+        rows = sortRows(rows);
+        persist();
+        var html = '';
+        rows.forEach(function (row) {
+          var stClass = STATUS_CLASS[row.status] || '';
+          var acts = actionsFor(row.status);
+          var actHtml = acts.map(function (a) {
+            return '<button type="button" class="action" data-act="' + a.act +
+              '" data-uid="' + escapeHtml(row.uid) + '">' + escapeHtml(a.label) + '</button>';
+          }).join('');
+          html += '<tr data-uid="' + escapeHtml(row.uid) + '" data-config-id="' +
+            escapeHtml(row.configId) + '" data-status="' + escapeHtml(row.status) + '">' +
+            '<td class="col-id"><span class="config-id">' + escapeHtml(row.configId) + '</span></td>' +
+            '<td class="col-name">' + escapeHtml(row.name) + '</td>' +
+            '<td class="col-status"><span class="status ' + stClass + '">' +
+              '<span class="status-dot" aria-hidden="true"></span>' +
+              '<span>' + escapeHtml(row.status) + '</span>' +
+            '</span></td>' +
+            '<td class="col-actions"><div class="actions">' + actHtml + '</div></td>' +
+            '</tr>';
+        });
+        tbody.innerHTML = html;
+      }
+
+      function findByUid(uid) {
+        for (var i = 0; i < rows.length; i++) {
+          if (rows[i].uid === uid) return rows[i];
+        }
+        return null;
+      }
+
+      function hasUnfinishedDraft(configId, exceptUid) {
+        return rows.some(function (row) {
+          return row.configId === configId &&
+            row.uid !== exceptUid &&
+            UNFINISHED[row.status];
+        });
+      }
+
+      function nextConfigId() {
+        var max = 1000;
+        rows.forEach(function (row) {
+          var n = parseInt(String(row.configId), 10);
+          if (!isNaN(n) && n > max) max = n;
+        });
+        return String(max + 1);
+      }
+
+      function createConfig() {
+        rows.push({
+          uid: nextUid(),
+          configId: nextConfigId(),
+          name: '未命名配置',
+          status: '草稿'
+        });
+        render();
+      }
+
+      function submitReview(row) {
+        if (row.status !== '草稿' && row.status !== '审核未通过') return;
+        row.status = '审核中';
+        render();
+      }
+
+      function goLive(row) {
+        if (row.status !== '审核已通过') return;
+        row.status = '生效中';
+        render();
+      }
+
+      function goOffline(row) {
+        if (row.status !== '生效中') return;
+        row.status = '审核已通过';
+        render();
+      }
+
+      function editVersion(row) {
+        if (row.status !== '审核已通过' && row.status !== '生效中') return;
+        if (hasUnfinishedDraft(row.configId, row.uid)) return;
+        rows.push({
+          uid: nextUid(),
+          configId: row.configId,
+          name: row.name,
+          status: '草稿'
+        });
+        render();
+      }
+
+      tbody.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-act]');
+        if (!btn || !tbody.contains(btn)) return;
+        var row = findByUid(btn.getAttribute('data-uid'));
+        if (!row) return;
+        var act = btn.getAttribute('data-act');
+        if (act === 'edit-placeholder') return;
+        if (act === 'submit') submitReview(row);
+        else if (act === 'online') goLive(row);
+        else if (act === 'offline') goOffline(row);
+        else if (act === 'edit-version') editVersion(row);
+      });
+
+      document.getElementById('btnCreate').addEventListener('click', createConfig);
+
+      render();
+    })();
+  </script>
+</body>
+</html>
